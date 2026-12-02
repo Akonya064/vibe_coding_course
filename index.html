@@ -13,7 +13,28 @@
     --accent: #3fb950;
     --line: #2b3648;
   }
+  :root[data-theme="light"] {
+    --bg: #f6f8fa;
+    --panel: #ffffff;
+    --text: #1f2328;
+    --muted: #59636e;
+    --accent: #1a7f37;
+    --line: #d0d7de;
+  }
   * { box-sizing: border-box; }
+  .theme-toggle {
+    position: fixed;
+    top: 16px; right: 16px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .theme-toggle:hover { border-color: var(--accent); }
   body {
     margin: 0;
     min-height: 100vh;
@@ -124,8 +145,9 @@
 </style>
 </head>
 <body>
+  <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Переключить тему"></button>
   <h1>Как работает deploy: от кода до сайта</h1>
-  <div id="version">1.0</div>
+  <div id="version">2.0</div>
 
   <div class="pipeline">
     <div class="track"><div class="packet"></div></div>
@@ -139,9 +161,31 @@
     <div>$ git push origin main</div>
     <div>CI: проверки <span class="ok">&#10004; пройдены</span></div>
     <div>Deploy: публикация <span class="ok">&#10004; готово</span></div>
-    <div>Pages: сайт обновлён <span class="ok">&#10004; версия 1.0 в сети</span></div>
+    <div>Pages: сайт обновлён <span class="ok">&#10004; версия 2.0 в сети</span></div>
   </div>
 
-  <div class="note">Тёмная тема. Версия 1.0.</div>
+  <div class="note">Тёмная и светлая темы. Версия 2.0.</div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById('theme-toggle');
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+
+      function apply(t) {
+        root.setAttribute('data-theme', t);
+        btn.textContent = t === 'dark' ? '☀️ Светлая' : '🌙 Тёмная';
+      }
+      apply(theme);
+
+      btn.addEventListener('click', function () {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        apply(theme);
+        try { localStorage.setItem('theme', theme); } catch (e) {}
+      });
+    })();
+  </script>
 </body>
 </html>
