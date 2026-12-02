@@ -1,0 +1,19 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main, master]
+
+jobs:
+  deploy:
+    # Runs only after a successful CI and only if the repository variable
+    # DEPLOY_ENABLED is set to "true". When it is unset, the job is skipped.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy (placeholder)
+        run: echo "Deploying commit ${{ github.event.workflow_run.head_sha }} ..."
