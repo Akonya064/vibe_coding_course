@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No .env files in the repository
+        run: |
+          found=$(git ls-files | grep -E '(^|/)\.env($|\.)' || true)
+          if [ -n "$found" ]; then
+            echo "::error::.env file(s) committed:"
+            echo "$found"
+            exit 1
+          fi
+
+      # CLAUDE.md is listed in .gitignore, so it is normally absent in CI.
+      # If it is ever committed, it must not be empty.
+      - name: CLAUDE.md is not empty
+        run: |
+          if [ -f CLAUDE.md ]; then
+            if [ ! -s CLAUDE.md ] || ! grep -q '[^[:space:]]' CLAUDE.md; then
+              echo "::error::CLAUDE.md is empty"
+              exit 1
+            fi
+          else
+            echo "CLAUDE.md is not tracked (gitignored) - skipping"
+          fi
+
+      - name: No passwords or keys in code
+        run: |
+          patterns='AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|sk-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(password|passwd|pwd|secret|api[_-]?key|token)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"'[:space:]]{6,}["'"'"']'
+          hits=$(git ls-files -z ':!:.github/workflows/ci.yml' | xargs -0 grep -InEi -e "$patterns" || true)
+          if [ -n "$hits" ]; then
+            echo "::error::Possible secrets found:"
+            echo "$hits"
+            exit 1
+          fi
