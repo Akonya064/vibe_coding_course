@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Помощник закупщика: как работает deploy</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --panel: #1a2230;
+    --text: #e6edf3;
+    --muted: #8b98a8;
+    --accent: #3fb950;
+    --line: #2b3648;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px;
+  }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px; color: var(--muted); }
+  #version {
+    font-size: clamp(72px, 16vw, 160px);
+    font-weight: 900;
+    line-height: 1;
+    margin: 0 0 24px;
+    color: var(--accent);
+    text-shadow: 0 0 40px rgba(63, 185, 80, .45);
+  }
+
+  .pipeline {
+    position: relative;
+    width: min(900px, 100%);
+    height: 150px;
+    margin: 16px 0 24px;
+  }
+  .track {
+    position: absolute;
+    left: 6%; right: 6%; top: 42px;
+    height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+  }
+  .packet {
+    position: absolute;
+    top: -8px; left: 0;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 18px var(--accent);
+    animation: move 8s linear infinite;
+  }
+  @keyframes move {
+    0%   { left: 0; }
+    90%  { left: calc(100% - 20px); }
+    100% { left: calc(100% - 20px); }
+  }
+  .stage {
+    position: absolute;
+    top: 14px;
+    width: 12%;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+  .stage .dot {
+    width: 60px; height: 60px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    background: var(--panel);
+    border: 3px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    animation: lit 8s infinite;
+  }
+  .stage .name { font-size: 15px; font-weight: 700; }
+  .stage .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .s1 { left: 6%; }
+  .s2 { left: 35.3%; }
+  .s3 { left: 64.7%; }
+  .s4 { left: 94%; }
+  .s1 .dot { animation-delay: 0s; }
+  .s2 .dot { animation-delay: 2.4s; }
+  .s3 .dot { animation-delay: 4.8s; }
+  .s4 .dot { animation-delay: 7.2s; }
+  @keyframes lit {
+    0%   { border-color: var(--line); box-shadow: none; }
+    4%   { border-color: var(--accent); box-shadow: 0 0 24px var(--accent); }
+    22%  { border-color: var(--accent); box-shadow: 0 0 24px var(--accent); }
+    30%  { border-color: var(--line); box-shadow: none; }
+    100% { border-color: var(--line); box-shadow: none; }
+  }
+
+  .log {
+    width: min(900px, 100%);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 15px;
+    line-height: 1.8;
+  }
+  .log div { opacity: 0; animation: show 8s infinite; }
+  .log .ok { color: var(--accent); }
+  .log div:nth-child(1) { animation-delay: 0s; }
+  .log div:nth-child(2) { animation-delay: 2.4s; }
+  .log div:nth-child(3) { animation-delay: 4.8s; }
+  .log div:nth-child(4) { animation-delay: 7.2s; }
+  @keyframes show {
+    0%   { opacity: 0; }
+    3%   { opacity: 1; }
+    95%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .note { margin-top: 24px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+  <h1>Как работает deploy: от кода до сайта</h1>
+  <div id="version">1.0</div>
+
+  <div class="pipeline">
+    <div class="track"><div class="packet"></div></div>
+    <div class="stage s1"><div class="dot">&#9000;</div><div class="name">Код</div><div class="hint">git push в main</div></div>
+    <div class="stage s2"><div class="dot">&#128269;</div><div class="name">CI</div><div class="hint">проверки</div></div>
+    <div class="stage s3"><div class="dot">&#128230;</div><div class="name">Deploy</div><div class="hint">публикация</div></div>
+    <div class="stage s4"><div class="dot">&#127760;</div><div class="name">Pages</div><div class="hint">сайт обновлён</div></div>
+  </div>
+
+  <div class="log">
+    <div>$ git push origin main</div>
+    <div>CI: проверки <span class="ok">&#10004; пройдены</span></div>
+    <div>Deploy: публикация <span class="ok">&#10004; готово</span></div>
+    <div>Pages: сайт обновлён <span class="ok">&#10004; версия 1.0 в сети</span></div>
+  </div>
+
+  <div class="note">Тёмная тема. Версия 1.0.</div>
+</body>
+</html>
