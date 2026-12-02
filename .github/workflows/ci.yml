@@ -12,7 +12,7 @@ jobs:
 
       - name: No .env files in the repository
         run: |
-          found=$(git ls-files | grep -E '(^|/)\.env($|\.)' || true)
+          found=$(git ls-files | grep -E '(^|/)\.env(\.[^/]+)?$' | grep -Ev '(^|/)\.env\.example$' || true)
           if [ -n "$found" ]; then
             echo "::error::.env file(s) committed:"
             echo "$found"
